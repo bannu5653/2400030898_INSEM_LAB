@@ -1,0 +1,90 @@
+import React, { useState } from 'react';
+
+// Predefined events array
+const events = [
+  { date: '2025-10-05', title: 'Birthday Party', description: 'Celebrating John\'s birthday!' },
+  { date: '2025-10-10', title: 'Team Meeting', description: 'Discussing project updates.' },
+  { date: '2025-10-15', title: 'Doctor Appointment', description: 'Annual health checkup.' },
+  { date: '2025-10-20', title: 'Conference', description: 'Attending tech conference.' },
+];
+
+// Helper function to generate days of the month for the calendar
+const generateCalendar = (month, year) => {
+  const date = new Date(year, month);
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+  const firstDay = new Date(year, month, 1).getDay();
+  
+  const days = [];
+  for (let i = 0; i < firstDay; i++) {
+    days.push(null); // Empty cells before the first day of the month
+  }
+  
+  for (let i = 1; i <= daysInMonth; i++) {
+    days.push(i);
+  }
+  
+  return days;
+};
+
+// Function to display events for a selected date
+const getEventsForDate = (selectedDate) => {
+  return events.filter(event => event.date === selectedDate);
+};
+
+const Calendar = () => {
+  const today = new Date();
+  const [selectedDate, setSelectedDate] = useState(null);
+  const [month, setMonth] = useState(today.getMonth()); // Current month (0-based)
+  const [year, setYear] = useState(today.getFullYear()); // Current year
+  
+  // Generate the calendar for the current month
+  const days = generateCalendar(month, year);
+  
+  // Handle date click
+  const handleDateClick = (date) => {
+    const dateString = `${year}-${String(month + 1).padStart(2, '0')}-${String(date).padStart(2, '0')}`;
+    setSelectedDate(dateString);
+  };
+  
+  const eventsForSelectedDate = selectedDate ? getEventsForDate(selectedDate) : [];
+
+  return (
+    <div className="calendar">
+      <h2>{today.toLocaleString('default', { month: 'long' })} {year}</h2>
+      
+      {/* Calendar grid */}
+      <div className="calendar-grid">
+        {days.map((day, index) => (
+          <div 
+            key={index} 
+            className={`calendar-day ${day ? '' : 'empty'} ${selectedDate && day && selectedDate === `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}` ? 'selected' : ''}`}
+            onClick={() => day && handleDateClick(day)}
+          >
+            {day}
+          </div>
+        ))}
+      </div>
+
+      {/* Event details */}
+      {selectedDate && (
+        <div className="event-details">
+          <h3>Events on {selectedDate}</h3>
+          {eventsForSelectedDate.length > 0 ? (
+            <ul>
+              {eventsForSelectedDate.map((event, index) => (
+                <li key={index}>
+                  <h4>{event.title}</h4>
+                  <p>{event.description}</p>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No events for this day.</p>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default Calendar;
